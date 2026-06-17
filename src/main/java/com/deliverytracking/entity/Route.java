@@ -21,7 +21,9 @@ public class Route {
 
     private String routeName;
 
-    private Long driverId;
+    @ManyToOne
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
 
     @Enumerated(EnumType.STRING)
     private RouteStatus status;

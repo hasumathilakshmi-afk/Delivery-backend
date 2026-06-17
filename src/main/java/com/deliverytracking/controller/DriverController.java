@@ -2,6 +2,7 @@ package com.deliverytracking.controller;
 import com.deliverytracking.dto.DriverCheckInRequest;
 import com.deliverytracking.entity.Driver;
 import com.deliverytracking.service.DriverService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import com.deliverytracking.dto.DriverCheckOutRequest;
@@ -21,7 +22,7 @@ public class DriverController {
     }
 
     @PostMapping
-    public Driver createDriver(@RequestBody Driver driver) {
+    public Driver createDriver(@Valid @RequestBody Driver driver) {
         return driverService.saveDriver(driver);
     }
     @PostMapping( "/check-in")
@@ -43,5 +44,8 @@ public class DriverController {
             @PathVariable String employeeId) {
 
         return driverService.getDriverStatus(employeeId);
+    }@GetMapping("/{id}")
+    public Driver getDriverById(@PathVariable Long id) {
+        return driverService.getDriverById(id);
     }
 }

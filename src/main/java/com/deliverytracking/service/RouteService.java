@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.deliverytracking.entity.Driver;
 import com.deliverytracking.repository.DriverRepository;
+import com.deliverytracking.exception.ResourceNotFoundException;
 
 import java.util.List;
 
@@ -32,21 +33,22 @@ public class RouteService {
 
         return routeRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Route not found"));
+                        new ResourceNotFoundException("Route not found"));
     }
     public Route assignRoute(Long routeId, Long driverId) {
 
         Route route = routeRepository.findById(routeId)
                 .orElseThrow(() ->
-                        new RuntimeException("Route not found"));
+                        new ResourceNotFoundException("Route not found"));
 
         Driver driver = driverRepository.findById(driverId)
                 .orElseThrow(() ->
-                        new RuntimeException("Driver not found"));
+                        new ResourceNotFoundException("Driver not found"));
 
-        route.setDriverId(driver.getId());
+        route.setDriver(driver);
         route.setStatus(RouteStatus.ASSIGNED);
 
         return routeRepository.save(route);
     }
+
 }

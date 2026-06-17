@@ -1,4 +1,5 @@
 package com.deliverytracking.service;
+import com.deliverytracking.enums.ShiftStatus;
 import com.deliverytracking.repository.ShiftSessionRepository;
 import com.deliverytracking.entity.Driver;
 import com.deliverytracking.repository.DriverRepository;
@@ -11,7 +12,7 @@ import java.util.List;
 import com.deliverytracking.entity.Driver;
 import com.deliverytracking.repository.DriverRepository;
 import com.deliverytracking.repository.ShiftSessionRepository;
-
+import com.deliverytracking.exception.ResourceNotFoundException;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +23,11 @@ public class DriverService {
     public List<Driver> getAllDrivers() {
         return driverRepository.findAll();
     }
-
+    public Driver getDriverById(Long id) {
+        return driverRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Driver not found"));
+    }
     public Driver saveDriver(Driver driver) {
         return driverRepository.save(driver);
     }
@@ -31,16 +36,15 @@ public class DriverService {
         Driver driver = driverRepository
                 .findByEmployeeId(employeeId)
                 .orElseThrow(() ->
-                        new RuntimeException("Driver not found"));
-
+                        new ResourceNotFoundException("Driver not found"));
         driver.setStatus(DriverStatus.ON_SHIFT);
 
         driverRepository.save(driver);
 
         ShiftSession session = ShiftSession.builder()
-                .driverId(driver.getId())
+                .driver(driver)
                 .checkInTime(LocalDateTime.now())
-                .status("ACTIVE")
+                .status(ShiftStatus.ACTIVE)
                 .build();
 
         shiftSessionRepository.save(session);
@@ -53,17 +57,17 @@ public class DriverService {
         Driver driver = driverRepository
                 .findByEmployeeId(employeeId)
                 .orElseThrow(() ->
-                        new RuntimeException("Driver not found"));
+                        new ResourceNotFoundException("Driver not found"));
 
         ShiftSession session = shiftSessionRepository
-                .findTopByDriverIdAndStatusOrderByIdDesc(
+                .findTopByDriver_IdAndStatusOrderByIdDesc(
                         driver.getId(),
-                        "ACTIVE")
+                        ShiftStatus.ACTIVE)
                 .orElseThrow(() ->
-                        new RuntimeException("No active shift found"));
+                        new ResourceNotFoundException("No Active Shift Found"));
 
         session.setCheckOutTime(LocalDateTime.now());
-        session.setStatus("COMPLETED");
+        session.setStatus(ShiftStatus.COMPLETED);
 
         shiftSessionRepository.save(session);
 
@@ -77,7 +81,7 @@ public class DriverService {
         Driver driver = driverRepository
                 .findByEmployeeId(employeeId)
                 .orElseThrow(() ->
-                        new RuntimeException("Driver not found"));
+                        new ResourceNotFoundException("Driver not found"));
 
         return driver.getStatus();
     }

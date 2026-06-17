@@ -6,7 +6,7 @@ import com.deliverytracking.repository.StopRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.deliverytracking.enums.FailureReason;
-
+import com.deliverytracking.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
@@ -30,7 +30,7 @@ public class StopService {
 
         Stop stop = stopRepository.findById(stopId)
                 .orElseThrow(() ->
-                        new RuntimeException("Stop not found"));
+                        new ResourceNotFoundException("Stop not found"));
 
         stop.setStatus(StopStatus.DELIVERED);
 
@@ -42,7 +42,7 @@ public class StopService {
 
         Stop stop = stopRepository.findById(stopId)
                 .orElseThrow(() ->
-                        new RuntimeException("Stop not found"));
+                        new ResourceNotFoundException("Stop not found"));
 
         stop.setStatus(StopStatus.FAILED);
 

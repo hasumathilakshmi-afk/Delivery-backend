@@ -2,7 +2,7 @@ package com.deliverytracking.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import com.deliverytracking.enums.ShiftStatus;
 import java.time.LocalDateTime;
 
 @Entity
@@ -17,12 +17,13 @@ public class ShiftSession {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private Long driverId;
-
+    @ManyToOne
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
     private LocalDateTime checkInTime;
 
     private LocalDateTime checkOutTime;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private ShiftStatus status;
 }
